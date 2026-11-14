@@ -1,4 +1,4 @@
-#include "Game.h"
+#include "../include/Game.hpp"
 #include<time.h>
 #include<iostream>
 
@@ -87,7 +87,7 @@ void add_scores(std::string& name, int& score)
 void view_scores()
 {
 	std::string line;
-	std::ifstream f("scores.txt");
+	std::ifstream f("../scores.txt");
 	if (f.is_open())
 	{
 		std::cout << "SCORES" << std::endl;

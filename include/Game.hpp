@@ -6,10 +6,10 @@
 
 #include<map>
 #include<iostream>
-#include"Player.h"
-#include"Laser.h"
-#include"Enemy.h"
-#include"Stars.h"
+#include"Player.hpp"
+#include"Laser.hpp"
+#include"Enemy.hpp"
+#include"Stars.hpp"
 
 class Game
 {

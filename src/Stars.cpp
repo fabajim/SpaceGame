@@ -1,4 +1,4 @@
-#include "Stars.h"
+#include "../include/Stars.hpp"
 
 Stars::Stars(sf::Texture* texture)
 {

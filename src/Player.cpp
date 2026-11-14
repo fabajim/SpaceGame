@@ -1,5 +1,6 @@
-#include "Player.h"
-
+#include "../include/Player.hpp"
+#include <filesystem>
+#include <iostream>
 
 
 //initiates the variabels
@@ -13,9 +14,7 @@ void Player::initVariables()
 //initieate the player texture
 void Player::initTexture()
 {
-	//load a picture from file
-	//if file fails to open display error on console
-	if (!this->texture.loadFromFile("Textures/hero.png"))
+	if (!this->texture.loadFromFile("/home/fabajim/projects/Game/SpaceGame/Textures/hero.png"))
 	{
 		std::cout << "Error::PLAYER::INITTEXTURE:: Ccould not load file." << "\n";
 	}
@@ -24,7 +23,6 @@ void Player::initTexture()
 void Player::initSprite()
 {
 	//set texture to the sprite
-	//sets the sprite on the window
 	this->sprite.setTexture(this->texture);
 	this->sprite.setPosition(100.f, 250.f);
 }
@@ -74,7 +72,6 @@ const bool Player::canFireLaser()
 	//Keeps laser from being a continues stream
 	if (this->laserCooldown >= this->laserCooldownMax)
 	{
-		//laser only fires at 0
 		this->laserCooldown = 0.f;
 		return true;
 	}
@@ -99,6 +96,5 @@ void Player::update()
 
 void Player::render(sf::RenderTarget& target)
 {
-	//draws image to object 
 	target.draw(this->sprite);
 }

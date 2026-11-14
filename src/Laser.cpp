@@ -1,4 +1,4 @@
-#include "Laser.h"
+#include "../include/Laser.hpp"
 
 //Laser constructor
 Laser::Laser(sf::Texture* texture, float posX, float posY, float dirX, float dirY, float movement_speed)

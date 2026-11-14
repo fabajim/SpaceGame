@@ -1,4 +1,4 @@
-#include "Enemy.h"
+#include "../include/Enemy.hpp"
 
 Enemy::Enemy(sf::Texture* texture, float speed)
 {

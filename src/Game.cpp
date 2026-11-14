@@ -1,4 +1,4 @@
-#include "Game.h"
+#include "../include/Game.hpp"
 
 // Private Functions
 void Game::initWindow()
@@ -37,13 +37,13 @@ void Game::initVars()
 void Game::initTextures()
 {
 	this->textures["STARS"] = new sf::Texture();
-	this->textures["STARS"]->loadFromFile("Textures/Stars.png");
+	this->textures["STARS"]->loadFromFile("/home/fabajim/projects/Game/SpaceGame/Textures/Stars.png");
 
 	this->textures["LASER"] = new sf::Texture();
-	this->textures["LASER"]->loadFromFile("Textures/Laser.png");
+	this->textures["LASER"]->loadFromFile("/home/fabajim/projects/Game/SpaceGame/Textures/Laser.png");
 
 	this->textures["ENEMY"] = new sf::Texture();
-	this->textures["ENEMY"]->loadFromFile("Textures/Enemy.png");
+	this->textures["ENEMY"]->loadFromFile("/home/fabajim/projects/Game/SpaceGame/Textures/Enemy.png");
 
 	if (!this->font.loadFromFile("roman_sd/Roman.ttf"))
 		std::cout << "ERROR::GAME::INITTEXTURES::FAILD TO LOAD FONT\n";
