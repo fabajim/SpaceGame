@@ -7,6 +7,7 @@ SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(SpaceGame
   src/main.cpp
+  src/StateMachine.cpp
   src/Game.cpp
   src/Player.cpp
   src/Entity.cpp
