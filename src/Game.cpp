@@ -1,9 +1,10 @@
 #include "../include/Game.hpp"
+#include <algorithm>
 
 // Private Functions
 void Game::initWindow()
 {
-	this->window = new sf::RenderWindow(sf::VideoMode(800, 600), "Earth Defender", sf::Style::Close | sf::Style::Titlebar);
+	this->window = std::make_unique<sf::RenderWindow>(sf::VideoMode(800, 600), "Earth Defender", sf::Style::Close | sf::Style::Titlebar);
 	this->window->setFramerateLimit(120);
 	this->window->setVerticalSyncEnabled(false);
 }
@@ -18,7 +19,7 @@ void Game::initText()
 
 void Game::initPlayer()
 {
-	this->player = new Player();
+	this->player = std::make_unique<Player>();
 }
 
 void Game::initVars()
@@ -52,12 +53,12 @@ void Game::initTextures()
 void Game::initEnemy()
 {
 	//sf::FloatRect rect = { 80.f,100.f,80.f,80.f };
-	this->enemy.push_back(new Enemy(this->textures["ENEMY"], this->enemySpeed));
+	this->enemy.push_back(std::make_unique<Enemy>(this->textures["ENEMY"], this->enemySpeed));
 }
 
 void Game::initStar()
 {
-	this->stars.push_back(new Stars(this->textures["STARS"]));
+	this->stars.push_back(std::make_unique<Stars>(this->textures["STARS"]));
 }
 
 void Game::subtractPoints()
@@ -110,35 +111,7 @@ Game::Game()
 	this->initPlayer();
 }
 
-Game::~Game()
-{
-	delete this->window;
-	delete this->player;
-
-	//delete textrues
-	for (auto& i : this->textures)
-	{
-		delete i.second;
-	}
-
-	//delets lasers
-	for (auto* i : this->laser)
-	{
-		delete i;
-	}
-
-	//delete enemy
-	for (auto* i : this->enemy)
-	{
-		delete i;
-	}
-
-	//delete star
-	for (auto* i : this->stars)
-	{
-		delete i;
-	}
-}
+Game::~Game() {}
 
 int Game::run()
 {
@@ -186,7 +159,7 @@ void Game::playerUpdate()
 		if (this->mouseHeld == false)
 		{
 			this->mouseHeld = true;
-			this->laser.push_back(new Laser(this->textures["LASER"],
+			this->laser.push_back(std::make_unique<Laser>(this->textures["LASER"],
 								  this->player->getPos().x, this->player->getPos().y, 1.f, 0.f, 3.f));
 		}
 		else
@@ -196,71 +169,75 @@ void Game::playerUpdate()
 	}
 }
 
-void Game::laserUpdate()
-{
-	unsigned counter = 0;
-	for (auto* lasers : this->laser)
-	{
-		lasers->update();
-		if (lasers->getBounds().left + lasers->getBounds().width > window->getSize().x)
-		{
-			delete this->laser.at(counter);
-			this->laser.erase(this->laser.begin() + counter);
-			--counter;
-		}
-		else
-		{
+void Game::laserUpdate() {
+
+	for (auto& l : this->laser) {
+		
+    l->update();
+
+		if (l->getBounds().left + l->getBounds().width > window->getSize().x) {
+
+      l->destroy();
+
+		} else {
 			// Hitting an enemy
-			unsigned enemyCount = 0;
-			for (auto *enemies : this->enemy)
-			{
-				if (lasers->getBounds().intersects(enemies->getBounds()))
-				{
-					delete this->enemy.at(enemyCount);
-					this->enemy.erase(this->enemy.begin() + enemyCount);
+			for (auto& e : this->enemy) {
+				if (l->getBounds().intersects(e->getBounds())) {
+
 					this->updatePoints();
+          e->destroy();
+          l->destroy();
 
-					//delete laser
-					delete this->laser.at(counter);
-					this->laser.erase(this->laser.begin() + counter);
-
-					--enemyCount;
 				}
-				++enemyCount;
 			}
 		}
-		++counter;
 	}
+  
+  // Erase and remove lasers
+  this->laser.erase(
+      std::remove_if(this->laser.begin(), this->laser.end(),
+        [](const std::unique_ptr<Laser>& e) {
+          return e->isDead();
+        }),
+      this->laser.end());
 }
 
-void Game::enemyUpdate()
-{
-	if (this->enemySpawnTime == this->enemySpawnTimeMax)
-	{
+void Game::enemyUpdate() {
+
+	if (this->enemySpawnTime == this->enemySpawnTimeMax) {
+
 		this->initEnemy();
 		this->enemySpawnTime = 0.f;
+
 	}
+
 	this->enemySpawnTime += 1.f;
 
-	unsigned counter = 0;//used as an iterator
-	for (auto* enemies : this->enemy)
-	{	
-		enemies->move();
+	//unsigned counter = 0;//used as an iterator
+	for (auto& e : this->enemy) {	
+		e->move();
 
-		//enemy deleted if out of bounds
-		if (enemies->getBounds().left + enemies->getBounds().width < 0) 
-		{
-			delete this->enemy.at(counter);
-			this->enemy.erase(this->enemy.begin() + counter);
-			--counter;
+		// set enemy for removal
+		if (e->getBounds().left + e->getBounds().width < 0) {
+		
+		  e->destroy();	
 			this->subtractPoints();
 		}
-		else if (enemies->getBounds().intersects(player->getBounds()))
-		{
+
+		else if (e->getBounds().intersects(player->getBounds())) {
 			this->subtractPoints();
+      e->destroy();
 		}
-		++counter;
 	}
+
+  // erase enemy marked as destroyed
+
+  this->enemy.erase(
+      std::remove_if(this->enemy.begin(), this->enemy.end(),
+        [](const std::unique_ptr<Enemy>& e) {
+          return e->isDead();
+        }),
+      this->enemy.end());
 }
 
 void Game::starUpdate()
@@ -279,18 +256,22 @@ void Game::starUpdate()
 		}
 	}
 	// Move Stars
-	unsigned counter = 0;
-	for (auto* star : this->stars)
-	{
+	for (auto& star : this->stars) {
+
 		star->moveStar();
-		if (star->getBounds().left + star->getBounds().width < 0)
-		{
-			delete this->stars.at(counter);
-			this->stars.erase(this->stars.begin() + counter);
-			--counter;
+
+		if (star->getBounds().left + star->getBounds().width < 0) {
+			//delete this->stars.at(counter);
+      star->destroy();
 		}
-		++counter;
 	}
+
+   this->stars.erase(
+      std::remove_if(this->stars.begin(), this->stars.end(),
+        [](const std::unique_ptr<Stars>& e) {
+          return e->isDead();
+        }),
+      this->stars.end()); 
 }
 
 void Game::textUpdate()
@@ -329,21 +310,21 @@ void Game::render()
 	this->player->render(*this->window);
 
 	//render lasers
-	for (auto* lasers : this->laser)
+	for (auto& lasers : this->laser)
 	{
-		lasers->render(this->window);
+		lasers->render(this->window.get());
 	}
 
 	//render enemy
-	for (auto* enemies : this->enemy)
+	for (auto& enemies : this->enemy)
 	{
-		enemies->render(this->window);
+		enemies->render(this->window.get());
 	}
 
 	// rebder stars
-	for (auto* star : this->stars)
+	for (auto& star : this->stars)
 	{
-		star->render(this->window);
+		star->render(this->window.get());
 	}
 
 	this->window->display();

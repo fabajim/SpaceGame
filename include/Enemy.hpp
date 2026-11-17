@@ -1,31 +1,19 @@
 #pragma once
-
 #include<SFML/Graphics.hpp>
 #include<SFML/System.hpp>
 #include<iostream>
 #include<cstdlib>
 #include<ctime>
+#include "../include/Entity.hpp"
 
-class Enemy
-{
+class Enemy : public Entity {
 private:
-
-	sf::Sprite shape;
-	sf::Texture* texture;
-
-	float posY;//y position
-
+	float posY;
 
 public:
 	Enemy(sf::Texture* texture, float speed);
-	virtual ~Enemy();
+	virtual ~Enemy() = default;
 
 	float movementSpeed;
-
-	const sf::FloatRect getBounds() const;
-
 	void move();
-
-	void render(sf::RenderTarget* target);
-
 };
