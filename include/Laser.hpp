@@ -1,29 +1,18 @@
 #pragma once
-//#ifndef LASER_H
-//#define LASER_H
 #include<SFML/Graphics.hpp>
 #include<SFML/System.hpp>
 #include<iostream>
+#include "../include/Entity.hpp"
 
-class Laser
-{
+class Laser : public Entity {
 private:
-
-	sf::Sprite shape;
-	sf::Texture* texture;
-
 	sf::Vector2f direction;
 	float movementSpeed;
+  bool isDestroyed = false;
 
 public:
 	Laser(sf::Texture* texture, float posX, float posY, float dirX, float dirY, float movement_speed);
-	virtual ~Laser();
-
-	//Accessor
-	const sf::FloatRect getBounds() const;
+	virtual ~Laser() = default;
 
 	void update();
-	void render(sf::RenderTarget* target);
 };
-
-//#endif // !LASER_H

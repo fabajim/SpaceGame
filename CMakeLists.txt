@@ -9,6 +9,7 @@ add_executable(SpaceGame
   src/main.cpp
   src/Game.cpp
   src/Player.cpp
+  src/Entity.cpp
   src/Enemy.cpp
   src/Laser.cpp
   src/Stars.cpp

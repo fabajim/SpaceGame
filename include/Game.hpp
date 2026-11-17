@@ -3,7 +3,7 @@
 #include<ctime>
 #include<sstream>
 #include<fstream>
-
+#include <memory>
 #include<map>
 #include<iostream>
 #include"Player.hpp"
@@ -14,23 +14,27 @@
 class Game
 {
 private:
-	sf::RenderWindow* window;
+  std::unique_ptr<sf::RenderWindow> window;
 
 	std::map<std::string, sf::Texture*> textures; //for each string there will be a texture.
 	sf::Font font;
 	sf::Text gameText;
 
 	//player
-	Player* player;
+	//Player* player;
+  std::unique_ptr<Player> player;
 
 	// lasers
-	std::vector<Laser*> laser;
+	//std::vector<Laser*> laser;
+  std::vector<std::unique_ptr<Laser>> laser;
 
 	//Enemy
-	std::vector<Enemy*> enemy;
+	//std::vector<Enemy*> enemy;
+  std::vector<std::unique_ptr<Enemy>> enemy;
 
 	//Stars
-	std::vector<Stars*> stars;
+	//std::vector<Stars*> stars;
+  std::vector<std::unique_ptr<Stars>> stars;
 
 	void initWindow();
 	void initText();
