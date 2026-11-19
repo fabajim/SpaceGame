@@ -1,42 +1,47 @@
 #include "../include/StateMachine.hpp"
+#include "../include/State.hpp"
 
 void StateMachine::AddState(std::unique_ptr<State> state, bool replace) {
-  this->is_add = true;
-  this->new_state = std::move(state);
-  this->is_replace = replace;
+  is_add = true;
+  new_state = std::move(state);
+  is_replace = replace;
 }
 
-void StateMachine::PopCurState() { this->is_remove = true; }
+void StateMachine::PopCurState() { is_remove = true; }
 
 void StateMachine::ProcessStateChange() {
 
-  if (this->is_remove && !this->state_stack.empty()) {
-    this->state_stack.pop();
+  if (is_remove && !state_stack.empty()) {
+    state_stack.pop();
 
-    if (!this->state_stack.empty()) {
-      this->state_stack.top()->Start();
+    if (!state_stack.empty()) {
+      state_stack.top()->Start();
     }
 
-    this->is_remove = false;
+    is_remove = false;
   }
 
-  if (this->is_add) {
+  if (is_add) {
 
-    if (this->is_replace && !this->state_stack.empty()) {
-      this->state_stack.pop();
-      this->is_replace = false;
+    if (is_replace && !state_stack.empty()) {
+      state_stack.pop();
+      is_replace = false;
     }
 
-    if (!this->state_stack.empty()) {
-      this->state_stack.top()->Pause();
+    if (!state_stack.empty()) {
+      state_stack.top()->Pause();
     }
 
-    this->state_stack.push(std::move(new_state));
-    this->state_stack.top()->Init();
-    this->is_add = false;
+    state_stack.push(std::move(new_state));
+    state_stack.top()->Init();
+    is_add = false;
   }
 }
 
-std::unique_ptr<State> &StateMachine::GetCurState() {
-  return this->state_stack.top();
+State* StateMachine::GetCurState() {
+  
+  if (state_stack.empty())
+    return nullptr;
+
+  return state_stack.top().get();
 }

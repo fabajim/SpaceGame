@@ -1,7 +1,10 @@
 #pragma once
-#include "State.hpp"
+
+//#include "State.hpp"
 #include <memory>
 #include <stack>
+
+class State;
 
 class StateMachine {
   private:
@@ -13,11 +16,11 @@ class StateMachine {
     bool is_remove;
 
   public:
-    StateMachine() = default;
+    StateMachine() {}
     virtual ~StateMachine() = default;
 
     void AddState(std::unique_ptr<State> state, bool replace = true);
     void PopCurState();
     void ProcessStateChange();
-    std::unique_ptr<State> &GetCurState();
+    State* GetCurState();
 };

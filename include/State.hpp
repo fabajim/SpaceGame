@@ -1,9 +1,15 @@
 #pragma once
+
+#include "GameContext.hpp"
 #include <SFML/System/Time.hpp>
 
 class State {
+  protected:
+    GameContext& context;
+
   public:
-    State() = default;
+    State(GameContext& context)
+      : context(context) {}
     virtual ~State() = default;
 
     virtual void Init() = 0;
