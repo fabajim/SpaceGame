@@ -3,7 +3,7 @@
 Game::Game() {
 
 	context.window.create(
-      sf::VideoMode(800, 600), "Earth Defender", sf::Style::Close | sf::Style::Titlebar
+      sf::VideoMode(800, 600), "Defend Earth", sf::Style::Close | sf::Style::Titlebar
   );
 
   auto desktop = sf::VideoMode::getDesktopMode();

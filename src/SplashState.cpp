@@ -1,6 +1,6 @@
 #include "../include/SplashState.hpp"
 #include "../include/Definitions.hpp"
-//#include "../include/MainMenu.hpp"
+#include "../include/MainMenu.hpp"
 #include <SFML/Window/Event.hpp>
 #include <iostream>
 
@@ -34,9 +34,10 @@ void SplashState::HandleInput() {
 
 void SplashState::Update(float dt) {
   if (clock.getElapsedTime().asSeconds() > SPLASH_STATE_SHOW_TIME) {
-    std::cout << "Go to main menu" << std::endl;
-    //context.state_manager.AddState(
-      //  std::unique_ptr<State>(new MainMenu(context)));
+
+    context.stateMachine.AddState(
+      std::make_unique<MainMenu>(context)
+    );
   }
 }
 
