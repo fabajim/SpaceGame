@@ -1,6 +1,6 @@
 #include "../include/MainMenu.hpp"
 #include "../include/Definitions.hpp"
-//#include "../include/GamePlay.hpp"
+#include "../include/GamePlay.hpp"
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Window/Event.hpp>
@@ -52,20 +52,27 @@ void MainMenu::HandleInput() {
     sf::FloatRect boundry = play_button_sprite.getGlobalBounds();
     
     if (boundry.contains(mouse)) {
-      std::cout << "Button Pressed!" << std::endl;
-      //context.state_manager.AddState(
-        //  std::unique_ptr<State>(new GamePlay(data)));
+
+      context.stateMachine.AddState(
+        std::make_unique<GamePlay>(context)
+      );
     }
   }
 }
 
 void MainMenu::Update(float dt) {
-  // button pressed
+  /*
+   * Nothing to update 
+  */
 }
 
 void MainMenu::Draw(float dt) {
+
   context.window.clear(sf::Color::Black);
+  
   context.window.draw(title_sprite);
+  
   context.window.draw(play_button_sprite);
+  
   context.window.display();
 }

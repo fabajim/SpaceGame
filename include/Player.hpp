@@ -17,11 +17,10 @@ private:
 
 	//Private Methods
 	void initVariables();
-	void initTexture();
 	void initSprite();
 
 public:
-	Player();
+	Player(sf::Texture texture);
 	virtual ~Player();
 
 	//Accessors
@@ -35,6 +34,7 @@ public:
 
 	void updateLaser();
 	void update();
-	void render(sf::RenderTarget& target);
+
+  sf::Sprite GetSprite();
 };
 

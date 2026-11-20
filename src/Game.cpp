@@ -26,6 +26,9 @@ void Game::Run() {
     context.stateMachine.ProcessStateChange();
     dt = clock.restart().asSeconds();
 
+    if (dt > 0.1f) 
+      dt = 0.1f;
+
     //context.window.clear();
     
     State* currentState = context.stateMachine.GetCurState();
