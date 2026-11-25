@@ -9,13 +9,13 @@
 class Stars : public Entity {
 private:
 	float posY;
-	float starSeeed;
+	float starSpeed;
 
 public:
-	Stars(sf::Texture* texture);
+	Stars(sf::Texture& texture);
 	virtual ~Stars() = default;
 
 	float movementSpeed;
-	void moveStar();
+	void moveStar(float dt);
 
 };

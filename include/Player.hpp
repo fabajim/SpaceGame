@@ -4,37 +4,26 @@
 #include<SFML/System.hpp>
 #include<iostream>
 
-class Player
-{
-private:
-	sf::Sprite sprite;
-	sf::Texture texture;
+class Player {
+  private:
+    sf::Sprite sprite;
+    sf::Texture& texture;
 
-	float movementSpeed;
+    bool  isCanFire;
+    float fireCooldown;
+    float fireTimer;
 
-	float laserCooldown;
-	float laserCooldownMax;
+  public:
+    Player(sf::Texture& texture);
+    virtual ~Player() = default;
 
-	//Private Methods
-	void initVariables();
-	void initTexture();
-	void initSprite();
+    const sf::Vector2f& getPos() const;
+    const sf::FloatRect getBounds() const;
+    sf::Sprite GetSprite();
 
-public:
-	Player();
-	virtual ~Player();
+    void move(const float dirX, const float dirY);
+    bool canFireLaser();
+    void updateLaserCooldown(float dt);
 
-	//Accessors
-	const sf::Vector2f& getPos() const;
-	const sf::FloatRect getBounds() const;
-
-
-	//Player Methods
-	void move(const float dirX, const float dirY);
-	const bool canFireLaser();
-
-	void updateLaser();
-	void update();
-	void render(sf::RenderTarget& target);
 };
 

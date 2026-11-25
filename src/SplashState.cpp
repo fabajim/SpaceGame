@@ -1,0 +1,38 @@
+#include "../include/SplashState.hpp"
+#include "../include/Definitions.hpp"
+#include "../include/MainMenu.hpp"
+#include <SFML/Window/Event.hpp>
+#include <iostream>
+
+SplashState::SplashState(GameContext& context) 
+  : State(context) {
+  }
+
+void SplashState::Init() {
+
+
+  context.assets.LoadTexture("SPLASH", SPLASH_STATE_LOGO);
+
+  logo.setTexture(context.assets.GetTexture("SPLASH"));
+  
+  logo.setOrigin(logo.getGlobalBounds().width / 2,
+                 logo.getGlobalBounds().height / 2);
+  
+  logo.setPosition(context.window.getSize().x / 2.f,
+                   context.window.getSize().y / 2.f);
+}
+
+void SplashState::Update(float dt) {
+  if (clock.getElapsedTime().asSeconds() > SPLASH_STATE_SHOW_TIME) {
+
+    context.stateMachine.AddState(
+      std::make_unique<MainMenu>(context)
+    );
+  }
+}
+
+void SplashState::Draw(float dt) {
+  context.window.clear(sf::Color::Black);
+  context.window.draw(logo);
+  context.window.display();
+}

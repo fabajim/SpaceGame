@@ -1,20 +1,21 @@
 #include "../include/Laser.hpp"
 
 Laser::Laser(
-    sf::Texture* texture, 
-    float posX, float posY, 
-    float dirX, float dirY, 
-    float movement_speed
+    sf::Texture& texture, 
+    float posX, 
+    float posY, 
+    float speed
   ) : Entity(texture) {
-  
 
-	this->shape.setPosition(posX, posY);
-	this->direction.x = dirX;
-	this->direction.y = dirY;
-	this->movementSpeed = movement_speed;
+	sprite.setPosition(posX, posY);
+	direction.x = 1.f;
+	direction.y = 0.f;
+	movementSpeed = speed;
 }
 
-void Laser::update() {
+void Laser::update(float dt) {
 	//Laser Movement
-	this->shape.move(this->movementSpeed * this->direction);
+  float move = movementSpeed * direction.x * dt;
+  //std::cout << "laser speed" << move << std::endl;
+	sprite.move(move, 0.f);
 }

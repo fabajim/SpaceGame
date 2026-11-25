@@ -1,20 +1,24 @@
 #pragma once
+
+#include "GameContext.hpp"
 #include <SFML/System/Time.hpp>
 
-namespace FabaJimEngine {
-  class State {
-    public:
-      State() {};
-      virtual ~State() {};
+class State {
+  protected:
+    GameContext& context;
 
-      virtual void Init() = 0;
-      virtual void HandleInput() = 0;
-      virtual void Update(float dt) = 0;
-      virtual void Draw(float dt) = 0;
+  public:
+    State(GameContext& context)
+      : context(context) {}
+    virtual ~State() = default;
 
-      virtual void Pause() {};
-      virtual void Start() {};
-  };
-} // namespace FabaJimEngine
+    virtual void Init() = 0;
+    virtual void HandleInput(const sf::Event& event) {}
+    virtual void Update(float dt) = 0;
+    virtual void Draw(float dt) = 0;
+
+    virtual void Pause() {};
+    virtual void Start() {};
+};
   
 

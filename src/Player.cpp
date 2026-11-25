@@ -3,54 +3,27 @@
 #include <iostream>
 
 
-//initiates the variabels
-void Player::initVariables()
-{
-	this->movementSpeed = 1.f;
-	this->laserCooldownMax = 10.f;
-	this->laserCooldown = this->laserCooldownMax;
-}
+Player::Player(sf::Texture& texture)
+  : texture(texture) {
 
-//initieate the player texture
-void Player::initTexture()
-{
-	if (!this->texture.loadFromFile("/home/fabajim/projects/Game/SpaceGame/Textures/hero.png"))
-	{
-		std::cout << "Error::PLAYER::INITTEXTURE:: Ccould not load file." << "\n";
-	}
-}
+ 	sprite.setTexture(texture);
+	sprite.setPosition(100.f, 250.f);
 
-void Player::initSprite()
-{
-	//set texture to the sprite
-	this->sprite.setTexture(this->texture);
-	this->sprite.setPosition(100.f, 250.f);
-}
-
-//Player Constructor
-Player::Player()
-{
-	this->initVariables();
-	this->initTexture();
-	this->initSprite();
-}
-
-Player::~Player()
-{
-
-
+  isCanFire = true;
+  fireCooldown = 0.25f;
+  fireTimer = 0.25f;
 }
 
 const sf::Vector2f& Player::getPos() const
 {
 	//Laser appear at player possition
-	return this->sprite.getPosition();
+	return sprite.getPosition();
 }
 
 const sf::FloatRect Player::getBounds() const
 {
 	//returns the players current location. 
-	return this->sprite.getGlobalBounds();
+	return sprite.getGlobalBounds();
 }
 
 
@@ -64,37 +37,29 @@ void Player::move(const float dirX, const float dirY)
 		player moves along x and y axis at movement speed
 	*/
 
-	this->sprite.move(this->movementSpeed * dirX, this->movementSpeed * dirY);
+	sprite.move(dirX, dirY);
 }
 
-const bool Player::canFireLaser()
-{
-	//Keeps laser from being a continues stream
-	if (this->laserCooldown >= this->laserCooldownMax)
-	{
-		this->laserCooldown = 0.f;
-		return true;
-	}
+bool Player::canFireLaser() {
+  if (isCanFire) {
+    isCanFire = false;
+    fireTimer = 0.f;
+    return true;
+  };
 
-	return false;
-}
-
-void Player::updateLaser()
-{
-	//when laser fired cool down at 0
-	//increase cool down to > than cooldownMax
-	if (this->laserCooldown < this->laserCooldownMax)
-		this->laserCooldown += 0.5f;
-}
-
-void Player::update()
-{
-	//moves laser to the right
-	this->updateLaser();
+  return false;
 }
 
 
-void Player::render(sf::RenderTarget& target)
-{
-	target.draw(this->sprite);
+void Player::updateLaserCooldown(float dt) {
+	
+  fireTimer += dt;
+
+  if (fireTimer >= fireCooldown) {
+    isCanFire = true;
+  }
+}
+
+sf::Sprite Player::GetSprite() {
+  return sprite;
 }
