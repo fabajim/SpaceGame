@@ -33,37 +33,33 @@ void MainMenu::Init() {
                                  context.window.getSize().y / 2.f);
 }
 
-void MainMenu::HandleInput() {
+void MainMenu::HandleInput(const sf::Event& event) {
   
-  sf::Event ev;
-  
-  while (context.window.pollEvent(ev)) {
-    
-    if (sf::Event::Closed == ev.type) {
-      context.window.close();
-    }
+  sf::FloatRect boundry = play_button_sprite.getGlobalBounds();
+     
+  if (event.type != sf::Event::MouseButtonPressed &&
+      event.mouseButton.button != sf::Mouse::Left)
+    return;
+
+  sf::Vector2f mousePos(
+    static_cast<float>(event.mouseButton.x),
+    static_cast<float>(event.mouseButton.y)
+  );
+
+  playPressed = boundry.contains(mousePos);
+
+  if (event.type == sf::Event::MouseButtonReleased &&
+      event.mouseButton.button == sf::Mouse::Button::Left &&
+      playPressed) {
+
+    context.stateMachine.AddState(
+      std::make_unique<GamePlay>(context),
+      false
+    );
+
   }
 
-  if (sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
-    
-    sf::Vector2f mouse = context.window.mapPixelToCoords(
-        sf::Mouse::getPosition(context.window));
-    
-    sf::FloatRect boundry = play_button_sprite.getGlobalBounds();
-    
-    if (boundry.contains(mouse)) {
-
-      context.stateMachine.AddState(
-        std::make_unique<GamePlay>(context)
-      );
-    }
-  }
-}
-
-void MainMenu::Update(float dt) {
-  /*
-   * Nothing to update 
-  */
+  playPressed = false;
 }
 
 void MainMenu::Draw(float dt) {

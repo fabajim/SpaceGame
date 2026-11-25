@@ -3,34 +3,15 @@
 #include <iostream>
 
 
-//initiates the variabels
-void Player::initVariables()
-{
-	movementSpeed = 1.f;
-	laserCooldownMax = 10.f;
-	laserCooldown = laserCooldownMax;
-}
-
-void Player::initSprite()
-{
-	//set texture to the sprite
-	sprite.setTexture(texture);
-	sprite.setPosition(100.f, 250.f);
-}
-
-//Player Constructor
-Player::Player(sf::Texture texture)
+Player::Player(sf::Texture& texture)
   : texture(texture) {
-  initSprite();  
-	initVariables();
-	//initTexture();
-	initSprite();
-}
 
-Player::~Player()
-{
+ 	sprite.setTexture(texture);
+	sprite.setPosition(100.f, 250.f);
 
-
+  isCanFire = true;
+  fireCooldown = 0.25f;
+  fireTimer = 0.25f;
 }
 
 const sf::Vector2f& Player::getPos() const
@@ -56,40 +37,28 @@ void Player::move(const float dirX, const float dirY)
 		player moves along x and y axis at movement speed
 	*/
 
-	sprite.move(movementSpeed * dirX, movementSpeed * dirY);
+	sprite.move(dirX, dirY);
 }
 
-const bool Player::canFireLaser()
-{
-	//Keeps laser from being a continues stream
-	if (laserCooldown >= laserCooldownMax)
-	{
-		laserCooldown = 0.f;
-		return true;
-	}
+bool Player::canFireLaser() {
+  if (isCanFire) {
+    isCanFire = false;
+    fireTimer = 0.f;
+    return true;
+  };
 
-	return false;
-}
-
-void Player::updateLaser()
-{
-	//when laser fired cool down at 0
-	//increase cool down to > than cooldownMax
-	if (laserCooldown < laserCooldownMax)
-		laserCooldown += 0.5f;
-}
-
-void Player::update()
-{
-	//moves laser to the right
-	updateLaser();
+  return false;
 }
 
 
-/* void Player::render(sf::RenderTarget& target)
-{
-	target.draw(sprite);
-} */
+void Player::updateLaserCooldown(float dt) {
+	
+  fireTimer += dt;
+
+  if (fireTimer >= fireCooldown) {
+    isCanFire = true;
+  }
+}
 
 sf::Sprite Player::GetSprite() {
   return sprite;

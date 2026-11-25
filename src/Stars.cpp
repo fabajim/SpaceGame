@@ -1,12 +1,12 @@
 #include "../include/Stars.hpp"
 
-Stars::Stars(sf::Texture* texture)
+Stars::Stars(sf::Texture& texture)
   : Entity(texture) {
 
-	this->shape.setPosition(800.f, rand() % 599);
-	this->starSeeed = -5.f;
+	sprite.setPosition(800.f, rand() % 599);
+	starSpeed = -700.f;
 }
 
-void Stars::moveStar() {
-	this->shape.move(starSeeed, 0.f);
+void Stars::moveStar(float dt) {
+	sprite.move(starSpeed * dt, 0.f);
 }

@@ -9,12 +9,13 @@
 #include <map>
 #include <iostream>
 #include "Player.hpp"
-//#include "Laser.hpp"
-//#include "Enemy.hpp"
-//#include "Stars.hpp"
+#include "Laser.hpp"
+#include "Enemy.hpp"
+#include "Stars.hpp"
 #include "Game.hpp"
 #include "State.hpp"
 #include "GameContext.hpp"
+#include "GameOverScreen.hpp"
 #include <SFML/Graphics.hpp>
 
 
@@ -22,44 +23,46 @@ class GamePlay : public State {
   private:
     std::unique_ptr<Player> player;
 
-    //std::vector<std::unique_ptr<Laser>> laser;
+    std::vector<std::unique_ptr<Laser>> laser;
 
-    //std::vector<std::unique_ptr<Enemy>> enemy;
+    std::vector<std::unique_ptr<Enemy>> enemy;
 
-    //std::vector<std::unique_ptr<Stars>> stars;
+    std::vector<std::unique_ptr<Stars>> stars;
 
     sf::Text gameText;
 
-	  bool mouseHeld; // keep laser from fireing in one continous line
+	  bool  mouseHeld; // keep laser from fireing in one continous line
 	  float enemySpawnTimeMax;
 	  float enemySpawnTime;
 	  float enemySpeed;
 	  float starSpawnMax;
 	  float starSpawnTimer;
-	  int maxStars;
-	  int points;
-	  int maxPoints;
+	  int   maxStars;
+	  int   points;
+	  int   maxPoints;
 
     void initPlayer();
     void initAssets();
     void initVars();
     void initText();
     //void initEnemy();
-    //void initStar();
+    void initStars();
 
     void eventUpdate();
     void updatePlayer(float dt);
-    void laserUpdate();
-    void enemyUpdate();
-    void starUpdate();
-    void textUpdate();
+    void updateLaser(float dt);
+    void updateEnemy(float dt);
+    void updateStars(float dt);
+    void updatePoints(int amount);
+    void updateText();
+    void updateGamePlay();
 
   public:
     GamePlay(GameContext& context);
     virtual ~GamePlay() = default;
 
     void Init();
-    void HandleInput();
+    void HandleInput(const sf::Event& event) override;
     void Update(float dt);
     void Draw(float dt);
 

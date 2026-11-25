@@ -1,24 +1,23 @@
 #include "../include/Entity.hpp"
 
-Entity::Entity(sf::Texture* texture)
+Entity::Entity(sf::Texture& texture)
   : texture(texture)
 {
-  this->shape.setTexture(*this-> texture);
+  sprite.setTexture(texture);
 }
 
 bool Entity::isDead() const {
-  return this->isDestroyed;
+  return isDestroyed;
 }
 
 void Entity::destroy() {
-  this->isDestroyed = true;
+  isDestroyed = true;
 }
 
 const sf::FloatRect Entity::getBounds() const {
-	return this->shape.getGlobalBounds();
+	return sprite.getGlobalBounds();
 }
 
-void Entity::render(sf::RenderTarget* target) {
-	//places image to object
-	target->draw(this->shape);
+sf::Sprite Entity::getSprite() {
+  return sprite;
 }

@@ -14,11 +14,12 @@ add_executable(SpaceGame
   src/Game.cpp
   src/MainMenu.cpp
   src/GamePlay.cpp
+  src/GameOverScreen.cpp
   src/Player.cpp
-  #src/Entity.cpp
-  #src/Enemy.cpp
-  #src/Laser.cpp
-  #src/Stars.cpp
+  src/Entity.cpp
+  src/Enemy.cpp
+  src/Laser.cpp
+  src/Stars.cpp
 )
 
 target_include_directories(SpaceGame PRIVATE include)

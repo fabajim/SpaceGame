@@ -18,25 +18,41 @@ Game::Game() {
   context.stateMachine.AddState(
       std::make_unique<SplashState>(context)
   );
+
 }
 
 void Game::Run() {
+  
+  // gets the splash state set up in the state machine.
+  context.stateMachine.ProcessStateChange();
 
   while(context.window.isOpen()) {
-    context.stateMachine.ProcessStateChange();
+
+
     dt = clock.restart().asSeconds();
 
     if (dt > 0.1f) 
       dt = 0.1f;
 
-    //context.window.clear();
-    
-    State* currentState = context.stateMachine.GetCurState();
+    sf::Event event;
+    bool stateChange = false;
 
-    if (currentState) {
-      currentState->HandleInput();
-      currentState->Update(dt);
-      currentState->Draw(dt);
+    while (context.window.pollEvent(event)) {
+      
+      if (event.type == sf::Event::Closed) {
+
+        context.window.close();
+      }
+      else if (!stateChange) {
+
+        context.stateMachine.GetCurState()->HandleInput(event);
+
+        stateChange = context.stateMachine.HasPendingChange();
+      }
     }
+
+    context.stateMachine.ProcessStateChange();
+    context.stateMachine.GetCurState()->Update(dt);
+    context.stateMachine.GetCurState()->Draw(dt);
   }
 }

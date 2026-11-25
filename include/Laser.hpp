@@ -11,8 +11,8 @@ private:
   bool isDestroyed = false;
 
 public:
-	Laser(sf::Texture* texture, float posX, float posY, float dirX, float dirY, float movement_speed);
+	Laser(sf::Texture& texture, float posX, float posY, float movement_speed);
 	virtual ~Laser() = default;
 
-	void update();
+	void update(float dt);
 };

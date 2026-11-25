@@ -5,11 +5,18 @@ void StateMachine::AddState(std::unique_ptr<State> state, bool replace) {
   is_add = true;
   new_state = std::move(state);
   is_replace = replace;
+  is_changing = true;
 }
 
-void StateMachine::PopCurState() { is_remove = true; }
+void StateMachine::PopCurState() { 
+  is_remove = true; 
+  is_changing = true;
+}
 
 void StateMachine::ProcessStateChange() {
+  
+  if (!is_changing)
+    return;
 
   if (is_remove && !state_stack.empty()) {
     state_stack.pop();
@@ -36,6 +43,8 @@ void StateMachine::ProcessStateChange() {
     state_stack.top()->Init();
     is_add = false;
   }
+
+  is_changing = false;
 }
 
 State* StateMachine::GetCurState() {
@@ -44,4 +53,8 @@ State* StateMachine::GetCurState() {
     return nullptr;
 
   return state_stack.top().get();
+}
+
+bool StateMachine::HasPendingChange() const {
+  return is_changing;
 }

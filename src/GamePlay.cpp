@@ -38,7 +38,7 @@ void GamePlay::initVars()
 	mouseHeld = false;
 	enemySpawnTimeMax = 700.f;
 	enemySpawnTime = enemySpawnTimeMax;
-	enemySpeed = -1.5f;
+	enemySpeed = -200.f;
 	starSpawnMax = 8.f;
 	starSpawnTimer = starSpawnMax;
 	maxStars = 18;
@@ -59,23 +59,34 @@ void GamePlay::initAssets() {
   context.assets.LoadFont("FONT", FONT);
 }
 
-void GamePlay::HandleInput() {
-  sf::Event ev;
-  
-  while (context.window.pollEvent(ev)) {
-    
-    if (sf::Event::Closed == ev.type) {
-      context.window.close();
-    }
-  }
+void GamePlay::initStars() {
+  stars.push_back(std::make_unique<Stars>(
+        context.assets.GetTexture("STAR")
+  ));
+}
+
+void GamePlay::HandleInput(const sf::Event& event) {
+  // sf::Event ev;
+  // 
+  // while (context.window.pollEvent(ev)) {
+  //   
+  //   if (sf::Event::Closed == ev.type) {
+  //     context.window.close();
+  //   }
+  // }
 }
 
 void GamePlay::Update(float dt) {
   updatePlayer(dt);
+  updateLaser(dt);
+  updateStars(dt);
+  updateEnemy(dt);
+  updateText();
 }
 
 void GamePlay::updatePlayer(float dt) {
-  
+  player->updateLaserCooldown(dt);
+
   const float speed = 200.f;
     //Move Left
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
@@ -90,20 +101,163 @@ void GamePlay::updatePlayer(float dt) {
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
 		player->move(0.f, speed * dt);
 
-	// //fire laser
-	// if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && player->canFireLaser())
-	// {
-	// 	if (mouseHeld == false)
-	// 	{
-	// 		mouseHeld = true;
-	// 		laser.push_back(std::make_unique<Laser>(textures["LASER"],
-	// 							  player->getPos().x, player->getPos().y, 1.f, 0.f, 3.f));
-	// 	}
-	// 	else
-	// 	{
-	// 		mouseHeld = false;
-	// 	}
-	// }
+	//fire laser
+	if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && player->canFireLaser()) {
+
+	  if (mouseHeld == false) {
+
+	 	  mouseHeld = true;
+	 		laser.push_back(std::make_unique<Laser>(
+            context.assets.GetTexture("LASER"),
+	 					player->getPos().x, 
+            player->getPos().y,  
+            speed + 100.f
+      ));
+
+	 	} else {
+	 		mouseHeld = false;
+	 	}
+	}
+}
+
+void GamePlay::updateLaser(float dt) {
+
+	for (auto& l : laser) {
+		
+    l->update(dt);
+
+		if (l->getBounds().left + l->getBounds().width > context.window.getSize().x) 
+      l->destroy();
+    
+    else {
+      // check with collision with enemy
+			for (auto& e : enemy) {
+
+				if (l->getBounds().intersects(e->getBounds())) {
+
+					updatePoints(1);
+          e->destroy();
+          l->destroy();
+				}
+			}
+    }
+
+	}
+
+   // Erase and remove lasers
+  laser.erase(
+      std::remove_if(laser.begin(), laser.end(),
+        [](const std::unique_ptr<Laser>& e) {
+          return e->isDead();
+        }),
+      laser.end()
+  );
+   
+}
+
+void GamePlay::updateStars(float dt) {
+	// spawn stars
+	if (stars.size() < maxStars) {
+
+		if (starSpawnTimer >= starSpawnMax) {
+
+			initStars();
+			starSpawnTimer = 0.f;
+
+		} else {
+
+			starSpawnTimer += 1.f;
+		}
+	}
+
+	// Move Stars
+	for (auto& star : stars) {
+
+		star->moveStar(dt);
+
+		if (star->getBounds().left + star->getBounds().width < 0) {
+      star->destroy();
+		}
+	}
+
+  stars.erase(
+      std::remove_if(stars.begin(), stars.end(),
+        [](const std::unique_ptr<Stars>& s) {
+          return s->isDead();
+        }),
+      stars.end()); 
+}
+
+void GamePlay::updateEnemy(float dt) {
+  
+	if (enemySpawnTime >= enemySpawnTimeMax) {
+
+    enemy.push_back(std::make_unique<Enemy>(
+      context.assets.GetTexture("ENEMY"),
+      enemySpeed
+    ));
+
+		enemySpawnTime = 0.f;
+	}
+
+  enemySpawnTime += 1.f;
+
+  for (auto& e : enemy) {
+
+    e->move(dt);
+
+		if (e->getBounds().left + e->getBounds().width < 0) {
+		
+		  e->destroy();	
+		  updatePoints(-1);
+		}
+
+		else if (e->getBounds().intersects(player->getBounds())) {
+			updatePoints(-1);
+      e->destroy();
+		}
+  }
+
+  enemy.erase(
+      std::remove_if(enemy.begin(), enemy.end(),
+        [](const std::unique_ptr<Enemy>& e) {
+          return e->isDead();
+        }),
+      enemy.end());
+  
+}
+
+void GamePlay::updateText()
+{
+	//display score and enemies escaped
+	std::stringstream ss;
+  int showPoints = points;
+
+  if (showPoints < 0)
+    showPoints = 0;
+
+	ss << "Points: " << showPoints << '\n';
+
+	gameText.setString(ss.str());
+}
+
+void GamePlay::updatePoints(int amount) {
+  points+=amount;
+  updateGamePlay();
+}
+
+void GamePlay::updateGamePlay() {
+
+  if (points <= 0) {
+    // Gameover state
+    //std::cout << "Game over" << std::endl;
+
+    context.stateMachine.AddState(
+      std::make_unique<GameOverScreen>(context)
+    );
+  }
+
+
 }
 
 void GamePlay::Draw(float dt) {
@@ -112,6 +266,18 @@ void GamePlay::Draw(float dt) {
 
  context.window.draw(player->GetSprite());
  context.window.draw(gameText);
+
+	for (auto& l : laser) {
+		context.window.draw(l->getSprite());
+	}
+  
+  for (auto& s : stars) {
+    context.window.draw(s->getSprite());
+  }
+
+  for (auto& e: enemy) {
+    context.window.draw(e->getSprite());
+  }
 
  context.window.display();
 }

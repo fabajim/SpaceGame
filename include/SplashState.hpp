@@ -12,7 +12,6 @@ public:
   virtual ~SplashState() = default;
 
   void Init();
-  void HandleInput();
   void Update(float dt);
   void Draw(float dt);
 

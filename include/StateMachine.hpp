@@ -14,6 +14,7 @@ class StateMachine {
     bool is_add;
     bool is_replace;
     bool is_remove;
+    bool is_changing = false;
 
   public:
     StateMachine() {}
@@ -23,4 +24,5 @@ class StateMachine {
     void PopCurState();
     void ProcessStateChange();
     State* GetCurState();
+    bool HasPendingChange() const;
 };

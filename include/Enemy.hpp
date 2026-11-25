@@ -11,9 +11,9 @@ private:
 	float posY;
 
 public:
-	Enemy(sf::Texture* texture, float speed);
+	Enemy(sf::Texture& texture, float speed);
 	virtual ~Enemy() = default;
 
 	float movementSpeed;
-	void move();
+	void move(float dt);
 };

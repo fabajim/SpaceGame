@@ -22,16 +22,6 @@ void SplashState::Init() {
                    context.window.getSize().y / 2.f);
 }
 
-void SplashState::HandleInput() {
-  sf::Event ev;
-
-  while (context.window.pollEvent(ev)) {
-    if (sf::Event::Closed == ev.type) {
-      context.window.close();
-    }
-  }
-}
-
 void SplashState::Update(float dt) {
   if (clock.getElapsedTime().asSeconds() > SPLASH_STATE_SHOW_TIME) {
 
