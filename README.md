@@ -1,4 +1,4 @@
-# Space Shooter
+# Space Game
 
 A 2D arcade-style space shooter built with **C++** and **SFML**. The player controls a spaceship, fights enemies, avoids collisions, and tries to achieve the highest score possible.
 
