@@ -6,15 +6,15 @@
 #include <SFML/Window/Mouse.hpp>
 #include <iostream>
 
-GameOverScreen::GameOverScreen(GameContext& context) 
-  : State(context) {}
+GameOverScreen::GameOverScreen(GameContext& context, int score) 
+  : State(context), finalScore(score) {}
 
 void GameOverScreen::Init() {
 
   context.assets.LoadTexture("GAME_OVER", GAME_OVER);
   context.assets.LoadTexture("MENU_BUTTON", MENU_BUTTON);
   context.assets.LoadTexture("EXIT_BUTTON", EXIT_BUTTON);
-  
+
   gameOverSprite.setTexture(context.assets.GetTexture("GAME_OVER"));
   mainMenuSprite.setTexture(context.assets.GetTexture("MENU_BUTTON"));
   exitSprite.setTexture(context.assets.GetTexture("EXIT_BUTTON"));
@@ -25,6 +25,8 @@ void GameOverScreen::Init() {
   );
   
   gameOverSprite.setPosition(context.window.getSize().x / 2.f, 50.f);
+
+  InitText();
 
   mainMenuSprite.setOrigin(
       mainMenuSprite.getGlobalBounds().width / 2,
@@ -50,6 +52,32 @@ void GameOverScreen::Init() {
       exitSprite.getGlobalBounds().height / 2.f + 
       padding
   );
+}
+
+void GameOverScreen::InitText() {
+  float padding = 40.f;
+
+	std::stringstream strStrm;
+	strStrm << "Enemies Destroyed: " << finalScore << '\n';
+  
+  scoreText.setFont(context.assets.GetFont("FONT"));
+  scoreText.setCharacterSize(40);
+	scoreText.setFillColor(sf::Color::White);
+	scoreText.setString(strStrm.str());
+
+  scoreText.setOrigin(
+    scoreText.getGlobalBounds().width / 2,
+    scoreText.getGlobalBounds().height / 2
+  );
+
+  scoreText.setPosition(
+    gameOverSprite.getPosition().x,
+    gameOverSprite.getPosition().y +
+      gameOverSprite.getGlobalBounds().height / 2.f +
+      scoreText.getGlobalBounds().height / 2.f +
+      padding
+  );
+
 }
 
 void GameOverScreen::HandleInput(const sf::Event& event) {
@@ -90,6 +118,8 @@ void GameOverScreen::Draw(float dt) {
   context.window.clear(sf::Color::Black);
   
   context.window.draw(gameOverSprite);
+
+  context.window.draw(scoreText);
   
   context.window.draw(mainMenuSprite);
 

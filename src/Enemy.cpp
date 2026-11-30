@@ -9,9 +9,5 @@ Enemy::Enemy(sf::Texture& texture, float speed)
 }
 
 void Enemy::move(float dt) {
-	/*
-		movement of the enemy
-		moves at negative sped * 1 x postion
-	*/
-	sprite.move(movementSpeed * dt, movementSpeed * 0.f);
+	sprite.move(movementSpeed * dt, 0.f);
 }

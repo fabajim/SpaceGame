@@ -4,25 +4,25 @@
 
 
 GamePlay::GamePlay(GameContext& context) 
-  : State(context) {
-  }
+  : State(context) {}
 
 void GamePlay::Init() {
   
   initVars();
   initAssets();
-  initText();
   initPlayer();
+  initText();
 }
 
 void GamePlay::initText() {
 
 	std::stringstream strStrm;
-	strStrm << "Points: " << points << '\n';
+	strStrm << "Points: " << points << '\n' 
+          << "Health: " << player->getHealth() << '\n';
 
 	gameText.setFont(context.assets.GetFont("FONT"));
 	gameText.setCharacterSize(20);
-	gameText.setFillColor(sf::Color::White);
+	gameText.setFillColor(sf::Color::Red);
 	gameText.setString(strStrm.str());
 }
 
@@ -42,13 +42,21 @@ void GamePlay::initVars()
 	starSpawnMax = 8.f;
 	starSpawnTimer = starSpawnMax;
 	maxStars = 18;
+  starSpeed = -700.f;
 	points = 0;
 	maxPoints = points;
+  isGameOver = false;
+  gameOverTimer = 0.0f;
+  gameOverDelay = 2.5f;
+  triggerPressed = false;
+  enemyKillCount = 0;
 }
 
 void GamePlay::initAssets() {
  
   context.assets.LoadTexture("PLAYER", PLAYER);
+
+  context.assets.LoadTexture("DEAD", PLAYER_DEAD);
 
   context.assets.LoadTexture("STAR", STAR);
 
@@ -60,23 +68,57 @@ void GamePlay::initAssets() {
 }
 
 void GamePlay::initStars() {
+
   stars.push_back(std::make_unique<Stars>(
         context.assets.GetTexture("STAR")
   ));
 }
 
 void GamePlay::HandleInput(const sf::Event& event) {
-  // sf::Event ev;
-  // 
-  // while (context.window.pollEvent(ev)) {
-  //   
-  //   if (sf::Event::Closed == ev.type) {
-  //     context.window.close();
-  //   }
-  // }
+  /*
+   * User moves based on W,A,S,D keys. Pressing key updates
+   * playerInput vector for a directonal move.
+   * Left mouse click fires player laser.
+   */
+
+  playerInput = {0.f, 0.f};
+  triggerPressed = false;
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
+    playerInput.x -= 1.f;
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
+    playerInput.x += 1.f;
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
+    playerInput.y -= 1.f;
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
+    playerInput.y += 1.f;
+
+  if (sf::Mouse::isButtonPressed(sf::Mouse::Left))
+    triggerPressed = true;
+
 }
 
 void GamePlay::Update(float dt) {
+
+  if (isGameOver) {
+    // delay state to stop sudden change to game over state. 
+    updatePlayer(dt);
+    gameOverTimer += dt;
+
+
+    if (gameOverTimer >= gameOverDelay) {
+
+      context.stateMachine.AddState(
+        std::make_unique<GameOverScreen>(context, enemyKillCount)
+      );
+    }
+
+    return;
+  }
+
   updatePlayer(dt);
   updateLaser(dt);
   updateStars(dt);
@@ -85,24 +127,38 @@ void GamePlay::Update(float dt) {
 }
 
 void GamePlay::updatePlayer(float dt) {
+  /*
+   * Checks players health and game over status.
+   * If healtch at 0 or game over triggered by too many enemies escaping
+   * then mark player as destroyed.
+   * If not update player sprite if needed and laser cooldouwn.
+   */
+
+  if (player->getHealth() <= 0)
+    isGameOver = true;
+
+  if (isGameOver) {
+
+    player->destroy();
+
+    player->updateSprite(
+      context.assets.GetTexture("DEAD")
+    );
+
+    return;
+  }
+
   player->updateLaserCooldown(dt);
 
   const float speed = 200.f;
-    //Move Left
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
-		player->move(-speed * dt, 0.f);
-	//Move Right
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-		player->move(speed * dt, 0.f);
-	//Move UP
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
-		player->move(0.f, -speed * dt);
-	//Move Down
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
-		player->move(0.f, speed * dt);
+
+  player->move(
+    playerInput.x * speed * dt,
+    playerInput.y * speed * dt
+  );
 
 	//fire laser
-	if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && player->canFireLaser()) {
+	if (triggerPressed && player->canFireLaser()) {
 
 	  if (mouseHeld == false) {
 
@@ -134,8 +190,10 @@ void GamePlay::updateLaser(float dt) {
 			for (auto& e : enemy) {
 
 				if (l->getBounds().intersects(e->getBounds())) {
-
+          
+          enemyKillCount++;
 					updatePoints(1);
+          updateEnemySpeed();
           e->destroy();
           l->destroy();
 				}
@@ -173,7 +231,7 @@ void GamePlay::updateStars(float dt) {
 	// Move Stars
 	for (auto& star : stars) {
 
-		star->moveStar(dt);
+		star->moveStar(starSpeed * dt);
 
 		if (star->getBounds().left + star->getBounds().width < 0) {
       star->destroy();
@@ -186,6 +244,23 @@ void GamePlay::updateStars(float dt) {
           return s->isDead();
         }),
       stars.end()); 
+}
+
+void GamePlay::updateEnemySpeed() {
+  
+  if (enemyKillCount > 0 && 
+      enemyKillCount % 3 == 0) {
+
+    enemySpeed -= 25.f;
+    starSpeed -= 25.f;
+  }
+
+  if (enemyKillCount > 0 &&
+      enemySpawnTimeMax > 50.f &&
+      enemyKillCount % 5 == 0) {
+
+    enemySpawnTimeMax -= 50.f;
+  }
 }
 
 void GamePlay::updateEnemy(float dt) {
@@ -211,9 +286,10 @@ void GamePlay::updateEnemy(float dt) {
 		  e->destroy();	
 		  updatePoints(-1);
 		}
-
+    // check for collision with player
 		else if (e->getBounds().intersects(player->getBounds())) {
-			updatePoints(-1);
+
+      player->updateHealth();
       e->destroy();
 		}
   }
@@ -236,35 +312,25 @@ void GamePlay::updateText()
   if (showPoints < 0)
     showPoints = 0;
 
-	ss << "Points: " << showPoints << '\n';
+	ss << "Points: " << showPoints << '\n' <<
+      "Health: " << player->getHealth() << '\n';
 
 	gameText.setString(ss.str());
 }
 
 void GamePlay::updatePoints(int amount) {
   points+=amount;
-  updateGamePlay();
-}
-
-void GamePlay::updateGamePlay() {
-
+  
   if (points <= 0) {
-    // Gameover state
-    //std::cout << "Game over" << std::endl;
-
-    context.stateMachine.AddState(
-      std::make_unique<GameOverScreen>(context)
-    );
+    isGameOver = true;
   }
-
-
 }
 
 void GamePlay::Draw(float dt) {
 
  context.window.clear(sf::Color::Black);
 
- context.window.draw(player->GetSprite());
+ context.window.draw(player->getSprite());
  context.window.draw(gameText);
 
 	for (auto& l : laser) {
@@ -282,296 +348,3 @@ void GamePlay::Draw(float dt) {
  context.window.display();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-void GamePlay::initEnemy()
-{
-	//sf::FloatRect rect = { 80.f,100.f,80.f,80.f };
-	enemy.push_back(std::make_unique<Enemy>(textures["ENEMY"], enemySpeed));
-}
-
-void GamePlay::initStar()
-{
-	stars.push_back(std::make_unique<Stars>(textures["STARS"]));
-}
-
-void GamePlay::subtractPoints()
-{
-	points -= 2;
-	if (points < 0)
-	{
-		window->close();
-		std::cout << "GamePlay over!\n";
-	}
-}
-
-void GamePlay::updatePoints()
-{
-	points++;
-	maxPoints = points;
-	if (points % 2 == 0)
-	{
-		updateEnemySpeed(-0.2f);
-	}
-	if (points % 5 == 0)
-	{
-		updateEnemySpawnTime(-50.f);
-	}
-}
-
-void GamePlay::updateEnemySpeed(float speed)
-{
-	enemySpeed += speed;
-	// std::cout << "Enemy Speed " << enemySpeed << std::endl; debugging
-}
-
-void GamePlay::updateEnemySpawnTime(float time)
-{
-	if (enemySpawnTimeMax > 0)
-	{
-		enemySpawnTimeMax += time;
-
-	}
-	// std::cout << "Enemy Spawn Time " << enemySpawnTimeMax << std::endl; debugging
-}
-
-// Public Functions
-GamePlay::GamePlay()
-{
-	initVars();
-	initWindow();
-	initTextures();
-	initText();
-	initPlayer();
-}
-
-GamePlay::~GamePlay() {}
-
-int GamePlay::run()
-{
-	while (window->isOpen())
-	{
-		update();
-		render();
-	}
-	return maxPoints;
-}
-
-void GamePlay::eventUpdate()
-{
-	sf::Event ev;
-	while (window->pollEvent(ev))
-	{
-		// closing game with x or pressing escape
-		if (ev.Event::type == sf::Event::Closed || 
-			(ev.Event::KeyPressed && 
-			ev.Event::key.code == sf::Keyboard::Escape)) {
-			window->close();
-		}
-	}
-}
-
-void GamePlay::playerUpdate()
-{
-	// Player inputs for space ship.
-    //Move Left
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
-		player->move(-1.f, 0.f);
-	//Move Right
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-		player->move(1.f, 0.f);
-	//Move UP
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
-		player->move(0.f, -1.f);
-	//Move Down
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
-		player->move(0.f, 1.f);
-
-	//fire laser
-	if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && player->canFireLaser())
-	{
-		if (mouseHeld == false)
-		{
-			mouseHeld = true;
-			laser.push_back(std::make_unique<Laser>(textures["LASER"],
-								  player->getPos().x, player->getPos().y, 1.f, 0.f, 3.f));
-		}
-		else
-		{
-			mouseHeld = false;
-		}
-	}
-}
-
-void GamePlay::laserUpdate() {
-
-	for (auto& l : laser) {
-		
-    l->update();
-
-		if (l->getBounds().left + l->getBounds().width > window->getSize().x) {
-
-      l->destroy();
-
-		} else {
-			// Hitting an enemy
-			for (auto& e : enemy) {
-				if (l->getBounds().intersects(e->getBounds())) {
-
-					updatePoints();
-          e->destroy();
-          l->destroy();
-
-				}
-			}
-		}
-	}
-  
-  // Erase and remove lasers
-  laser.erase(
-      std::remove_if(laser.begin(), laser.end(),
-        [](const std::unique_ptr<Laser>& e) {
-          return e->isDead();
-        }),
-      laser.end());
-}
-
-void GamePlay::enemyUpdate() {
-
-	if (enemySpawnTime == enemySpawnTimeMax) {
-
-		initEnemy();
-		enemySpawnTime = 0.f;
-
-	}
-
-	enemySpawnTime += 1.f;
-
-	//unsigned counter = 0;//used as an iterator
-	for (auto& e : enemy) {	
-		e->move();
-
-		// set enemy for removal
-		if (e->getBounds().left + e->getBounds().width < 0) {
-		
-		  e->destroy();	
-			subtractPoints();
-		}
-
-		else if (e->getBounds().intersects(player->getBounds())) {
-			subtractPoints();
-      e->destroy();
-		}
-	}
-
-  // erase enemy marked as destroyed
-
-  enemy.erase(
-      std::remove_if(enemy.begin(), enemy.end(),
-        [](const std::unique_ptr<Enemy>& e) {
-          return e->isDead();
-        }),
-      enemy.end());
-}
-
-void GamePlay::starUpdate()
-{
-	// spawn stars
-	if (stars.size() < maxStars)
-	{
-		if (starSpawnTimer >= starSpawnMax)
-		{
-			initStar();
-			starSpawnTimer = 0.f;
-		} 
-		else
-		{
-			starSpawnTimer += 1.f;
-		}
-	}
-	// Move Stars
-	for (auto& star : stars) {
-
-		star->moveStar();
-
-		if (star->getBounds().left + star->getBounds().width < 0) {
-			//delete stars.at(counter);
-      star->destroy();
-		}
-	}
-
-   stars.erase(
-      std::remove_if(stars.begin(), stars.end(),
-        [](const std::unique_ptr<Stars>& e) {
-          return e->isDead();
-        }),
-      stars.end()); 
-}
-
-void GamePlay::textUpdate()
-{
-	//display score and enemies escaped
-	std::stringstream ss;
-
-	ss << "Points: " << points << '\n';
-
-	gameText.setString(ss.str());
-}
-
-void GamePlay::update()
-{
-	eventUpdate();
-	textUpdate();
-	playerUpdate();
-	player->update();
-	laserUpdate();
-	enemyUpdate();
-	starUpdate();
-}
-
-void GamePlay::renderText(sf::RenderTarget &target)
-{
-	target.draw(gameText);
-}
-
-void GamePlay::render()
-{
-	window->clear();
-
-	renderText(*window);
-
-	//Draw on the window
-	player->render(*window);
-
-	//render lasers
-	for (auto& lasers : laser)
-	{
-		lasers->render(window.get());
-	}
-
-	//render enemy
-	for (auto& enemies : enemy)
-	{
-		enemies->render(window.get());
-	}
-
-	// rebder stars
-	for (auto& star : stars)
-	{
-		star->render(window.get());
-	}
-
-	window->display();
-}
-*/

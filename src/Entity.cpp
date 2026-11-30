@@ -1,8 +1,7 @@
 #include "../include/Entity.hpp"
 
 Entity::Entity(sf::Texture& texture)
-  : texture(texture)
-{
+  : texture(texture) {
   sprite.setTexture(texture);
 }
 

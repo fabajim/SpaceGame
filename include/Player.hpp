@@ -3,27 +3,27 @@
 #include<SFML/Graphics.hpp>
 #include<SFML/System.hpp>
 #include<iostream>
+#include "Entity.hpp"
 
-class Player {
+class Player: public Entity {
   private:
-    sf::Sprite sprite;
-    sf::Texture& texture;
-
     bool  isCanFire;
     float fireCooldown;
     float fireTimer;
+    int health;
 
   public:
     Player(sf::Texture& texture);
     virtual ~Player() = default;
 
     const sf::Vector2f& getPos() const;
-    const sf::FloatRect getBounds() const;
-    sf::Sprite GetSprite();
 
     void move(const float dirX, const float dirY);
     bool canFireLaser();
     void updateLaserCooldown(float dt);
-
+    void updateHealth();
+    int  getHealth();
+    void updateSprite(sf::Texture& texture);
+    
 };
 

@@ -4,44 +4,33 @@
 
 
 Player::Player(sf::Texture& texture)
-  : texture(texture) {
+  : Entity(texture) {
 
- 	sprite.setTexture(texture);
+ 	//sprite.setTexture(texture);
 	sprite.setPosition(100.f, 250.f);
-
+  health = 3;
   isCanFire = true;
-  fireCooldown = 0.25f;
-  fireTimer = 0.25f;
+  fireCooldown = 0.15f;
+  fireTimer = 0.15f;
 }
 
-const sf::Vector2f& Player::getPos() const
-{
+const sf::Vector2f& Player::getPos() const {
 	//Laser appear at player possition
 	return sprite.getPosition();
 }
 
-const sf::FloatRect Player::getBounds() const
-{
-	//returns the players current location. 
-	return sprite.getGlobalBounds();
-}
+void Player::move(const float dirX, const float dirY) {
 
-
-
-//player Methods
-
-void Player::move(const float dirX, const float dirY)
-{
-	/*
-		user input movement
-		player moves along x and y axis at movement speed
-	*/
+  if (isDestroyed)
+    return;
 
 	sprite.move(dirX, dirY);
 }
 
 bool Player::canFireLaser() {
+
   if (isCanFire) {
+
     isCanFire = false;
     fireTimer = 0.f;
     return true;
@@ -50,6 +39,13 @@ bool Player::canFireLaser() {
   return false;
 }
 
+void Player::updateHealth() {
+  health--;
+}
+
+int Player::getHealth() {
+  return health;
+}
 
 void Player::updateLaserCooldown(float dt) {
 	
@@ -60,6 +56,7 @@ void Player::updateLaserCooldown(float dt) {
   }
 }
 
-sf::Sprite Player::GetSprite() {
-  return sprite;
+void Player::updateSprite(sf::Texture& texture) {
+
+  sprite.setTexture(texture, true);
 }

@@ -9,7 +9,7 @@
 class Stars : public Entity {
 private:
 	float posY;
-	float starSpeed;
+	//float starSpeed;
 
 public:
 	Stars(sf::Texture& texture);
