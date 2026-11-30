@@ -2,17 +2,19 @@
 
 #define SPLASH_STATE_SHOW_TIME 2.0
 
-#define FONT "/home/fabajim/projects/Game/SpaceGame/Assets/GideonRoman-Regular.ttf" 
 
-#define SPLASH_STATE_LOGO "/home/fabajim/projects/Game/SpaceGame/Assets/fabajimGames.png"
-#define TITLE             "/home/fabajim/projects/Game/SpaceGame/Assets/Title.png"
-#define PLAY_BUTTON       "/home/fabajim/projects/Game/SpaceGame/Assets/PlayButton.png"
-#define MENU_BUTTON       "/home/fabajim/projects/Game/SpaceGame/Assets/MainMenuButton.png"
-#define EXIT_BUTTON       "/home/fabajim/projects/Game/SpaceGame/Assets/ExitButton.png"
-#define GAME_OVER         "/home/fabajim/projects/Game/SpaceGame/Assets/GameOver.png"
+// TODO: Replace placeholder paths with actual asset locations
+#define FONT              "Assets/GideonRoman-Regular.ttf" 
 
-#define PLAYER      "/home/fabajim/projects/Game/SpaceGame/Assets/hero.png"
-#define PLAYER_DEAD "/home/fabajim/projects/Game/SpaceGame/Assets/Explodes.png"
-#define STAR        "/home/fabajim/projects/Game/SpaceGame/Assets/Stars.png"
-#define LASER       "/home/fabajim/projects/Game/SpaceGame/Assets/Laser.png"
-#define ENEMY       "/home/fabajim/projects/Game/SpaceGame/Assets/Enemy.png"
+#define SPLASH_STATE_LOGO "Assets/fabajimGames.png"
+#define TITLE             "Assets/Title.png"
+#define PLAY_BUTTON       "Assets/PlayButton.png"
+#define MENU_BUTTON       "Assets/MainMenuButton.png"
+#define EXIT_BUTTON       "Assets/ExitButton.png"
+#define GAME_OVER         "Assets/GameOver.png"
+
+#define PLAYER            "Assets/hero.png"
+#define PLAYER_DEAD       "Assets/Explodes.png"
+#define STAR              "Assets/Stars.png"
+#define LASER             "Assets/Laser.png"
+#define ENEMY             "Assets/Enemy.png"
