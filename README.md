@@ -28,6 +28,10 @@ This project was built to practice game development in C++, including object-ori
 - Delta-time-based movement
 - Keyboard and event-based input handling
 
+## Gameplay Demo
+
+[![Gameplay Demo](https://img.youtube.com/vi/oLWzxLBJ1k0/hqdefault.jpg)](https://youtu.be/oLWzxLBJ1k0)
+
 ## Controls
 
 | Key | Action |
